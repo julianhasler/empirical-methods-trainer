@@ -2411,7 +2411,7 @@ function round(list, make, o) {
     if (i >= list.length) {
       KT.practice = null; const right = log.filter((l) => l.ok).length;
       if (!log.length) return toSetup();
-      pRun.append(h('div', {}, `<h2 class="score" tabindex="-1">${right} of ${log.length}</h2><p class="vlede">${right === log.length ? 'Clean round. Move on, or raise the stakes with a mock exam.' : o.done}</p>${o.guess ? guess(right, log.length) : ''}<ul class="log">${log.map((l, k) => `<li style="--i:${k}">${mark(l.ok)}<span>${l.t}</span></li>`).join('')}</ul><div class="row"><button class="btn primary" data-again>Another round</button><button class="btn" data-back>Change settings</button></div>`));
+      pRun.append(h('div', {}, `<h2 class="score" tabindex="-1">${right} of ${log.length}</h2><p class="vlede">${right === log.length ? 'Clean round. Move on, or raise the stakes with a mock exam.' : o.done}</p><div class="row"><button class="btn primary" data-again>Another round</button><button class="btn" data-back>Back to menu</button></div>${o.guess ? guess(right, log.length) : ''}<ul class="log">${log.map((l, k) => `<li style="--i:${k}">${mark(l.ok)}<span>${l.t}</span></li>`).join('')}</ul>`));
       $('[data-again]', pRun).onclick = o.again; $('[data-back]', pRun).onclick = toSetup; $('.score', pRun).focus({ preventScroll: true }); window.scrollTo(0, 0);
       return;
     }
@@ -2423,7 +2423,7 @@ function round(list, make, o) {
     api.next = () => { if (api.answered) nx.click(); };
     const row = h('div', { class: 'row', style: 'justify-content:flex-end' }), end = h('button', { class: 'btn ghost' }, 'End round');
     end.onclick = () => { i = list.length; step(); };
-    row.append(end, nx); pRun.append(pg, api.box, row);
+    row.append(nx, end); pRun.append(pg, api.box, row);
     KT.practice = api;
     if (move) { const f = $('input', api.box) || $('.qs', api.box); f.focus({ preventScroll: true }); pg.scrollIntoView({ block: 'nearest' }); }
   };
