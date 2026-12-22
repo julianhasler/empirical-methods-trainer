@@ -2433,7 +2433,7 @@ function startRound() {
   if (pMode === 'calc') { const g = shuffle(cPool()), n = Math.min(10, g.length * 3), list = Array.from({ length: n }, (_, i) => { const t = g[i % g.length]; return Object.assign({ g: t }, t.make(calcR)); });
     return round(list, renderCalc, { again: startRound, label: (x) => x.g.name, done: 'Redo the ones you missed on paper, then run the drill again: the numbers change, the method does not.', empty: 'Choose at least one module.' }); }
   if (pMode === 'drill') return round(shuffle(D).slice(0, 8), renderDrill, { again: startRound, label: (d) => d.t, done: 'The rule: sign of the bias = sign of the effect of the omitted variable on y, times the sign of its covariance with x.' });
-  round(pick(10), (q, meta, onAnswer) => renderQ(q, { meta, onAnswer }), { guess: true, again: startRound, label: (q) => { const t = plain(q.s); return t.length > 120 ? t.slice(0, 118).replace(/\s\S*$/, '') + ' …' : t; },
+  round(pick(10), (q, meta, onAnswer) => renderQ(q, { meta, onAnswer }), { guess: true, again: startRound, label: (q) => q.s,
     done: 'What you missed stays in «Only my mistakes» until you get it right.', empty: !pSel.size ? 'Choose at least one module.' : pMode === 'mistakes' ? 'No open mistakes in these modules. Suspiciously good.' : 'Nothing left for this choice. Try another mode or module.' });
 }
 $('#p-start').onclick = startRound;
