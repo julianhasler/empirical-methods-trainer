@@ -2421,9 +2421,9 @@ function round(list, make, o) {
     const prog = () => { pg.innerHTML = list.map((_, k) => `<i class="${log[k] ? (log[k].ok ? 'g' : 'r') : k === i ? 'c' : ''}${k === i && log[k] ? ' new' : ''}"></i>`).join(''); }; prog();
     nx.onclick = () => { i++; step(true); };
     api.next = () => { if (api.answered) nx.click(); };
-    const row = h('div', { class: 'row' }), end = h('button', { class: 'btn ghost' }, 'End round');
+    const row = h('div', { class: 'row', style: 'justify-content:flex-end' }), end = h('button', { class: 'btn ghost' }, 'End round');
     end.onclick = () => { i = list.length; step(); };
-    row.append(nx, end); pRun.append(pg, api.box, row);
+    row.append(end, nx); pRun.append(pg, api.box, row);
     KT.practice = api;
     if (move) { const f = $('input', api.box) || $('.qs', api.box); f.focus({ preventScroll: true }); pg.scrollIntoView({ block: 'nearest' }); }
   };
