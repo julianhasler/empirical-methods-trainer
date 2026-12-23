@@ -2402,6 +2402,9 @@ function guess(s, n) {
   return `<div class="guess"><svg viewBox="0 0 ${W} 176" role="img" aria-label="Distribution of the score under pure guessing, with your score of ${s} marked">${pr.map((v, k) => `<rect class="${k >= s ? 'tail' : ''}" style="--i:${k}" x="${(k * bw + 1.5).toFixed(1)}" y="${Math.min(149, y(v)).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${Math.max(1, 150 - y(v)).toFixed(1)}"/>`).join('')}<text x="${xs(0)}" y="170">0</text><text x="${xs(n)}" y="170">${n}</text>${s > 0 && s < n ? `<text x="${xs(s)}" y="170">${s}</text>` : ''}<g class="yg" style="--dx:${(xs(mu) - xs(s)).toFixed(0)}px"><path class="you" d="M${xs(s)} 150V26"/><text class="yt" x="${xs(s)}" y="17">you</text></g></svg><p>H₀: you are guessing. The bars show the scores that guessing would give, ${mu % 1 ? mu.toFixed(1) : mu} on average. Your p-value ${ps}: ${p < .05 ? 'we reject H₀. You know things.' : 'we cannot reject H₀ at 5 %. That is no proof of guessing, so collect more data.'}</p></div>`;
 }
 
+// the theory behind a round: its only module, otherwise the module read last
+const theory = () => (pMode === 'drill' ? MOD.m7 : pSel.size === 1 ? MOD[[...pSel][0]] : MODS.find((m) => m.el.classList.contains('on')));
+
 // One round of anything: make(item, meta, onAnswer) returns { box, choose?, answered }
 function round(list, make, o) {
   if (!list.length) { pSetup.hidden = false; pRun.innerHTML = `<p class="fb show good" style="margin-top:var(--s6)">${o.empty}</p>`; KT.practice = null; return; }
@@ -2412,7 +2415,8 @@ function round(list, make, o) {
     if (i >= list.length) {
       KT.practice = null; const right = log.filter((l) => l.ok).length;
       if (!log.length) return toSetup();
-      pRun.append(h('div', {}, `<h2 class="score" tabindex="-1">${right} of ${log.length}</h2><p class="vlede">${right === log.length ? 'Clean round. Move on, or raise the stakes with a mock exam.' : o.done}</p><div class="row"><button class="btn primary" data-again>Another round</button><button class="btn" data-back>Back to menu</button></div>${o.guess ? guess(right, log.length) : ''}<ul class="log">${log.map((l, k) => `<li style="--i:${k}">${mark(l.ok)}<span>${l.t}</span></li>`).join('')}</ul>`));
+      const th = theory();
+      pRun.append(h('div', {}, `<h2 class="score" tabindex="-1">${right} of ${log.length}</h2><p class="vlede">${right === log.length ? 'Clean round. Move on, or raise the stakes with a mock exam.' : o.done}</p><div class="row"><button class="btn primary" data-again>Another round</button>${th ? `<a class="btn" href="#learn-${th.id}">Back to theory: module ${th.n}</a>` : ''}<button class="btn" data-back>Back to menu</button></div>${o.guess ? guess(right, log.length) : ''}<ul class="log">${log.map((l, k) => `<li style="--i:${k}">${mark(l.ok)}<span>${l.t}</span></li>`).join('')}</ul>`));
       $('[data-again]', pRun).onclick = o.again; $('[data-back]', pRun).onclick = toSetup; $('.score', pRun).focus({ preventScroll: true }); window.scrollTo(0, 0);
       return;
     }
