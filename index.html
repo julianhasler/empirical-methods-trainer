@@ -2434,14 +2434,15 @@ function round(list, make, o) {
   };
   step(); window.scrollTo(0, 0);
 }
-function startRound() {
+function startRound(max = 10) {
+  const again = () => startRound(max);
   if (pMode === 'calc') { const g = shuffle(cPool()), n = Math.min(10, g.length * 3), list = Array.from({ length: n }, (_, i) => { const t = g[i % g.length]; return Object.assign({ g: t }, t.make(calcR)); });
-    return round(list, renderCalc, { again: startRound, label: (x) => x.g.name, done: 'Redo the ones you missed on paper, then run the drill again: the numbers change, the method does not.', empty: 'Choose at least one module.' }); }
-  if (pMode === 'drill') return round(shuffle(D).slice(0, 8), renderDrill, { again: startRound, label: (d) => d.t, done: 'The rule: sign of the bias = sign of the effect of the omitted variable on y, times the sign of its covariance with x.' });
-  round(pick(10), (q, meta, onAnswer) => renderQ(q, { meta, onAnswer }), { guess: true, again: startRound, label: (q) => q.s,
+    return round(list, renderCalc, { again, label: (x) => x.g.name, done: 'Redo the ones you missed on paper, then run the drill again: the numbers change, the method does not.', empty: 'Choose at least one module.' }); }
+  if (pMode === 'drill') return round(shuffle(D).slice(0, 8), renderDrill, { again, label: (d) => d.t, done: 'The rule: sign of the bias = sign of the effect of the omitted variable on y, times the sign of its covariance with x.' });
+  round(pick(max), (q, meta, onAnswer) => renderQ(q, { meta, onAnswer }), { guess: true, again, label: (q) => q.s,
     done: 'What you missed stays in «Only my mistakes» until you get it right.', empty: !pSel.size ? 'Choose at least one module.' : pMode === 'mistakes' ? 'No open mistakes in these modules. Suspiciously good.' : 'Nothing left for this choice. Try another mode or module.' });
 }
-$('#p-start').onclick = startRound;
+$('#p-start').onclick = () => startRound();
 
 function renderCalc(it, meta, onAnswer) {
   const box = h('div', { class: 'qbox' }, `<div class="qm"><span>${it.g.name}</span><span>${meta}</span></div><div class="qs">${it.s}</div><form class="numin"><input type="text" inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button class="btn primary">Check</button><span class="muted small">${it.hint || `Round to ${plural(it.d, 'decimal')}`}</span></form><div class="fb"></div>`);
@@ -2719,7 +2720,8 @@ function route() {
     else if (arg === 'drill' || arg === 'calc') pMode = arg;
     else if (MOD[arg]) { pSel = new Set([arg]); pMode = 'smart'; }
     syncSetup();
-    if (arg) startRound(); else if (!KT.practice) toSetup();
+    if (arg) startRound(MOD[arg] ? Infinity : 10); // «Practise all» in a module means all
+    else if (!KT.practice) toSetup();
   }
   if (view === 'cards') { if (MOD[arg]) cSel = arg; buildQueue(); }
   if (view === 'lab') buildLab();
